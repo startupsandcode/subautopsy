@@ -6,14 +6,16 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "next": "16.5.0",
     "next-auth": "beta",
     "@auth/drizzle-adapter": "latest",
     "drizzle-orm": "latest",
-    "better-sqlite3": "latest",
+    "@neondatabase/serverless": "latest",
     "googleapis": "latest",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -23,6 +25,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "latest",
+    "dotenv": "latest",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",

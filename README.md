@@ -7,69 +7,40 @@ Next.js app that connects to your Gmail (read-only) to automatically find unused
 - Connect **multiple** Gmail accounts
 - Read-only Gmail scan for receipts & renewal emails
 - Dashboard showing monthly cost and detected subscriptions
-- Data stored locally in SQLite
+- Postgres database (Neon) — ready for Vercel
 
 ## Setup
 
-### 1. Create a Google Cloud project and OAuth client
+### 1. Neon database
+1. Go to [neon.tech](https://neon.tech) and create a project.
+2. Copy the connection string (use the pooled one for the app).
+3. Put it in `.env.local` as `DATABASE_URL`.
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/).
-2. Create a new project (or select an existing one).
-3. Enable the **Gmail API**:
-   - APIs & Services → Library → search “Gmail API” → Enable.
-4. Configure the OAuth consent screen:
-   - APIs & Services → OAuth consent screen
-   - User type: External
-   - Fill in app name, support email, and developer contact.
-   - Add scopes: `.../auth/userinfo.email`, `.../auth/userinfo.profile`, and `https://www.googleapis.com/auth/gmail.readonly`
-   - Add your email as a test user while the app is in Testing mode.
-5. Create credentials:
-   - APIs & Services → Credentials → Create credentials → OAuth client ID
-   - Application type: **Web application**
-   - Name: SubAutopsy (local)
-   - Authorized JavaScript origins: `http://localhost:3000`
-   - Authorized redirect URIs: `http://localhost:3000/api/auth/callback/google`
-   - Create and copy the **Client ID** and **Client Secret**.
+### 2. Google OAuth
+1. Create a Google Cloud project and enable the **Gmail API**.
+2. Configure OAuth consent screen (External, add test users).
+3. Create OAuth client ID (Web application):
+   - Authorized redirect URI: `http://localhost:3000/api/auth/callback/google`
+   - For production also add: `https://your-app.vercel.app/api/auth/callback/google`
+4. Copy Client ID and Client Secret.
 
-### 2. Environment variables
-
-Copy `.env.example` to `.env.local` and fill in the values:
-
+### 3. Environment variables
 ```bash
 cp .env.example .env.local
 ```
+Fill in the values (including a random `AUTH_SECRET`).
 
-Generate a secret:
-
-```bash
-openssl rand -base64 32
-```
-
-Then edit `.env.local`:
-
-```
-AUTH_SECRET=the-generated-secret
-AUTH_GOOGLE_ID=your-client-id.apps.googleusercontent.com
-AUTH_GOOGLE_SECRET=your-client-secret
-NEXTAUTH_URL=http://localhost:3000
-```
-
-### 3. Install and run
-
+### 4. Install and push schema
 ```bash
 npm install
-npx drizzle-kit push   # creates the SQLite database
+npm run db:push
 npm run dev
 ```
 
-Open http://localhost:3000
+## Deploy to Vercel
+1. Connect the GitHub repo in Vercel.
+2. Add the same environment variables (use the Neon connection string and production Google redirect).
+3. Deploy.
 
 ## Connecting multiple accounts
-
-After signing in, click **“Connect another email”** on the dashboard. You will be prompted to choose a different Google account. It will be linked to the same user so you can scan more than one inbox.
-
-## Notes
-
-- The app requests only the `gmail.readonly` scope.
-- Data stays in a local SQLite file (`subautopsy.db`).
-- While the OAuth consent screen is in Testing mode, only test users you added can sign in.
+After signing in, click **“Connect another email”** on the dashboard.
